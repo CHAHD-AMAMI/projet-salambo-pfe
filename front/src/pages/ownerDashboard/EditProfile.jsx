@@ -34,7 +34,7 @@ const EditProfile = ({ onClose, refreshClients }) => {
         console.error("Owner ID is null or undefined.");
         return;
       }
-      const res = await axios.get(`http://localhost:3001/users/user/${ownerId}`, {
+      const res = await axios.get(`http://localhost:4000/users/user/${ownerId}`, {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
@@ -54,7 +54,7 @@ const EditProfile = ({ onClose, refreshClients }) => {
       const avatarUrl = res.data.user.avatar
         ? res.data.user.avatar.startsWith("http")
           ? res.data.user.avatar
-          : `http://localhost:3001${res.data.user.avatar}`
+          : `http://localhost:4000${res.data.user.avatar}`
         : "/default-avatar.jpg";
       console.log("Setting preview to:", avatarUrl);
       setPreview(avatarUrl);
@@ -66,7 +66,7 @@ const EditProfile = ({ onClose, refreshClients }) => {
 
   const fetchDecryptedPassword = async () => {
     try {
-      const res = await axios.get(`http://localhost:3001/users/user/${ownerId}/password`, {
+      const res = await axios.get(`http://localhost:4000/users/user/${ownerId}/password`, {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
@@ -90,7 +90,7 @@ const EditProfile = ({ onClose, refreshClients }) => {
 
       // 1. Update profile info
       const res = await axios.put(
-        `http://localhost:3001/users/user/${ownerId}`,
+        `http://localhost:4000/users/user/${ownerId}`,
         updateData,
         {
           headers: {
@@ -112,7 +112,7 @@ const EditProfile = ({ onClose, refreshClients }) => {
         formData.append("avatar", file);
 
         const avatarRes = await axios.put(
-          `http://localhost:3001/users/user/avatar`,
+          `http://localhost:4000/users/user/avatar`,
           formData,
           {
             headers: {

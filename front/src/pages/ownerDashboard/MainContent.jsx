@@ -46,7 +46,7 @@ function ClientTableRow({ client }) {
       if (!confirmDelete) return;
 
       // Make DELETE request to the backend to remove the client
-      await axios.delete(`http://localhost:3001/users/user/${client._id}`);  // Adjust endpoint if needed
+      await axios.delete(`http://localhost:4000/users/user/${client._id}`);  // Adjust endpoint if needed
       console.log(`Client ${client.name} deleted successfully`);
       // Trigger the onDelete callback to remove the client from the state in parent component
       onDelete(client._id);
@@ -91,7 +91,7 @@ function ClientTable() {
     // Fetch clients from the backend
     const fetchClients = async () => {
       try {
-        const response = await axios.get("http://localhost:3001/users/clients");  // Adjust the endpoint if needed
+        const response = await axios.get("http://localhost:4000/users/clients");  // Adjust the endpoint if needed
         setClients(response.data.clients || []); // Make sure clients is always an array
         setLoading(false); // Set loading to false once data is fetched
       } catch (error) {
@@ -164,8 +164,8 @@ const MainContent = () => {
     const fetchStats = async () => {
       try {
         // Fetch the client count
-        const clientsResponse = await axios.get("http://localhost:3001/stats/clients");
-        const collaboratorsResponse = await axios.get("http://localhost:3001/stats/collaborators");
+        const clientsResponse = await axios.get("http://localhost:4000/stats/clients");
+        const collaboratorsResponse = await axios.get("http://localhost:4000/stats/collaborators");
 
         setClientsCount(clientsResponse.data.count);  // Adjust response path if necessary
         setCollaboratorsCount(collaboratorsResponse.data.count);  // Adjust response path if necessary

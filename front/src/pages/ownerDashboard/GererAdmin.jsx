@@ -56,7 +56,7 @@ function AdminTableRow({ admin, onDelete }) {
       });
 
       if (result.isConfirmed) {
-        await axios.delete(`http://localhost:3001/users/user/${admin._id}`);
+        await axios.delete(`http://localhost:4000/users/user/${admin._id}`);
         console.log(`Admin ${admin.name} deleted successfully`);
 
         Swal.fire({
@@ -116,7 +116,7 @@ function AdminTable() {
   useEffect(() => {
     const fetchAdmins = async () => {
       try {
-        const response = await axios.get("http://localhost:3001/users/admins");
+        const response = await axios.get("http://localhost:4000/users/admins");
         setAdmins(response.data.admins || []);
         setLoading(false);
       } catch (error) {

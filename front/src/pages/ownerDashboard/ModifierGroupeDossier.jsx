@@ -42,7 +42,7 @@ const ModifierGroupeDossier = () => {
     const fetchData = async () => {
       try {
         // Fetch group data which includes the populated collaborateurs
-        const response = await axios.get(`http://localhost:3001/groupeDossiers/${groupeId}`);
+        const response = await axios.get(`http://localhost:4000/groupeDossiers/${groupeId}`);
         console.log("Fetched group data:", response.data); 
         
         // Set both group data and dossiers from the response
@@ -51,7 +51,7 @@ const ModifierGroupeDossier = () => {
         setLoading(false);
         
         // Fetch all available groups for migration
-        const groupsResponse = await axios.get('http://localhost:3001/groupeDossiers');
+        const groupsResponse = await axios.get('http://localhost:4000/groupeDossiers');
         // Filter out the current group
         const filteredGroups = groupsResponse.data.groupes.filter(group => group._id !== groupeId);
         setAvailableGroups(filteredGroups);
@@ -71,7 +71,7 @@ const ModifierGroupeDossier = () => {
 
   const handleSave = async () => {
     try {
-      await axios.put(`http://localhost:3001/groupeDossiers/${groupeId}`, {
+      await axios.put(`http://localhost:4000/groupeDossiers/${groupeId}`, {
         name: groupData.name, // Send the updated name to the backend
       });
       showNotificationModal("Succès", "Nom du groupe mis à jour avec succès !", "success", "save");
@@ -99,7 +99,7 @@ const ModifierGroupeDossier = () => {
     }
     
     try {
-      const response = await axios.post(`http://localhost:3001/groupeDossiers/migrate`, {
+      const response = await axios.post(`http://localhost:4000/groupeDossiers/migrate`, {
         dossierId: selectedDossier,
         targetGroupId: targetGroup
       });

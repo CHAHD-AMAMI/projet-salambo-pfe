@@ -10,7 +10,7 @@ import axios from "axios";
 // Fetch function (you can move this to a separate `api.js` file later)
 const fetchGuests = async () => {
   try {
-    const response = await fetch("http://localhost:3001/users/guests"); // Make sure your backend route matches this
+    const response = await fetch("http://localhost:4000/users/guests"); // Make sure your backend route matches this
     const data = await response.json();
     console
     if (!response.ok) throw new Error(data.message || "Failed to fetch guests");
@@ -106,7 +106,7 @@ function GuestListRow({ name, email, telephone, onDelete, guestId }) {
       });
 
       if (result.isConfirmed) {
-        await axios.delete(`http://localhost:3001/users/user/${guestId}`);
+        await axios.delete(`http://localhost:4000/users/user/${guestId}`);
         console.log(`Guest ${name} deleted successfully`);
 
         Swal.fire({

@@ -29,7 +29,7 @@ function OwnerHeader() {
         return;
       }
       try {
-        const res = await axios.get(`http://localhost:3001/users/user/${ownerId}`, {
+        const res = await axios.get(`http://localhost:4000/users/user/${ownerId}`, {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`,
           },
@@ -38,7 +38,7 @@ function OwnerHeader() {
         const avatarUrl = res.data.user.avatar
           ? res.data.user.avatar.startsWith("http")
             ? res.data.user.avatar
-            : `http://localhost:3001${res.data.user.avatar}`
+            : `http://localhost:4000${res.data.user.avatar}`
           : "https://cdn.builder.io/api/v1/image/assets/4fff758b7eb94a7ea1b08fc10991cf10/ea62358650a95f19873fb9c6b03e295e68a4cad3?placeholderIfAbsent=true";
         setUser({
           name: res.data.user.name || "",
@@ -62,7 +62,7 @@ function OwnerHeader() {
 
   const handleLogout = async () => {
     try {
-      await axios.post("http://localhost:3001/auth/logout", {}, { withCredentials: true });
+      await axios.post("http://localhost:4000/auth/logout", {}, { withCredentials: true });
       localStorage.removeItem("token");
       navigate("/seconnecter");
     } catch (error) {

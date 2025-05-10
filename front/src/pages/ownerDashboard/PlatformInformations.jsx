@@ -19,7 +19,7 @@ function PlatformInformations() {
   useEffect(() => {
     const fetchPlatformData = async () => {
       try {
-        const response = await axios.get("http://localhost:3001/platform");
+        const response = await axios.get("http://localhost:4000/platform");
         setPlatformData(response.data || {}); // Populate the form with the fetched data
         setLoading(false);
       } catch (error) {
@@ -44,7 +44,7 @@ function PlatformInformations() {
   const handleSave = async (e) => {
     e.preventDefault();
     try {
-      const response = await axios.put("http://localhost:3001/platform", platformData);
+      const response = await axios.put("http://localhost:4000/platform", platformData);
       alert("Informations mises à jour avec succès !");
     } catch (error) {
       console.error("Error updating platform data:", error);

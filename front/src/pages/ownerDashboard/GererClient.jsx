@@ -55,7 +55,7 @@ function ClientTableRow({ client, onDelete }) {
       });
 
       if (result.isConfirmed) {
-        await axios.delete(`http://localhost:3001/users/user/${client._id}`);
+        await axios.delete(`http://localhost:4000/users/user/${client._id}`);
         console.log(`Client ${client.name} deleted successfully`);
 
         Swal.fire({
@@ -111,7 +111,7 @@ function ClientTable() {
     // Fetch clients from the backend
     const fetchClients = async () => {
       try {
-        const response = await axios.get("http://localhost:3001/users/clients"); // Adjust the endpoint if needed
+        const response = await axios.get("http://localhost:4000/users/clients"); // Adjust the endpoint if needed
         setClients(response.data.clients || []); // Make sure clients is always an array
         
         // Add a specific message when there are no clients

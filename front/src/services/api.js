@@ -2,7 +2,7 @@ import axios from 'axios';
 
 // Create API instance with default config
 const api = axios.create({
-  baseURL: 'http://localhost:3001', // Use port 3001 to match backend
+  baseURL: 'http://localhost:4000', // Use port 3001 to match backend
   withCredentials: true,
 });
 

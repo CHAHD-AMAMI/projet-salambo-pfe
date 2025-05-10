@@ -39,7 +39,7 @@ router.get("/user/:id", getUserById);
 
 
 // Route to update a user by ID
-router.put("/user/:id", updateUser);
+router.put("/user/:id", verifyToken, updateUser);
 
 
 // Route to delete a user by ID

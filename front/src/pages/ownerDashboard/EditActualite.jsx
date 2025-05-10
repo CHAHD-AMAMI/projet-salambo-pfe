@@ -18,7 +18,7 @@ const EditActualite = ({ onClose, refreshActualites }) => {
     useEffect(() => {
         const fetchActualite = async () => {
             try {
-                const response = await axios.get(`http://localhost:3001/actualite/${id}`);
+                const response = await axios.get(`http://localhost:4000/actualite/${id}`);
                 const data = response.data;
                 setFormData({
                     title: data.title || "",
@@ -60,7 +60,7 @@ const EditActualite = ({ onClose, refreshActualites }) => {
                 form.append("files", file);
             }
 
-            await axios.patch(`http://localhost:3001/actualite/${id}`, form, {
+            await axios.patch(`http://localhost:4000/actualite/${id}`, form, {
                 headers: {
                     "Content-Type": "multipart/form-data",
                     Authorization: `Bearer ${token}`,

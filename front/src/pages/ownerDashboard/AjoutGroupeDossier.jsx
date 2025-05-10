@@ -29,7 +29,7 @@ const AjoutGroupeDossier = () => {
 
     try {
       // Send a POST request to the backend to create a new group
-      const response = await axios.post("http://localhost:3001/groupeDossiers/create", {
+      const response = await axios.post("http://localhost:4000/groupeDossiers/create", {
         name: nom, // Send the group name in the request body
       });
 

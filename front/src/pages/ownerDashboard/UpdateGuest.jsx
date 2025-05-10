@@ -26,7 +26,7 @@ const UpdateGuest = () => {
   useEffect(() => {
     const fetchUserData = async () => {
       try {
-        const response = await axios.get(`http://localhost:3001/users/user/${userId}`);
+        const response = await axios.get(`http://localhost:4000/users/user/${userId}`);
         console.log("API Response:", response);
         const user = response.data.user;
         console.log("Fetched user data:", user);
@@ -66,7 +66,7 @@ const UpdateGuest = () => {
       const token = localStorage.getItem("token");
 
       await axios.put(
-        `http://localhost:3001/users/user/${userId}`,
+        `http://localhost:4000/users/user/${userId}`,
         formData,
         {
           headers: {

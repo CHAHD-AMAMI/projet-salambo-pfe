@@ -29,7 +29,7 @@ function CreateAdmin() {
     setLoading(true);
 
     try {
-      const response = await axios.post("http://localhost:3001/users/createAdmin", formData);
+      const response = await axios.post("http://localhost:4000/users/createAdmin", formData);
       if (response.data.success) {
         Swal.fire({
           title: "Succès !",

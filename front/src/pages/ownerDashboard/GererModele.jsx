@@ -266,7 +266,7 @@ function GererModele() {
     useEffect(() => {
         const fetchModels = async () => {
             try {
-                const response = await axios.get("http://localhost:3001/ModeleDossier", {
+                const response = await axios.get("http://localhost:4000/ModeleDossier", {
                     headers: {
                         Authorization: `Bearer ${localStorage.getItem("token")}`,
                     },
@@ -286,7 +286,7 @@ function GererModele() {
     // Handle delete model
     const handleDeleteModel = async (id) => {
         try {
-            await axios.delete(`http://localhost:3001/ModeleDossier/${id}`, {
+            await axios.delete(`http://localhost:4000/ModeleDossier/${id}`, {
                 headers: {
                     Authorization: `Bearer ${localStorage.getItem("token")}`,
                 },
@@ -302,7 +302,7 @@ function GererModele() {
     const handleEditModel = async (id, newName) => {
         try {
             const response = await axios.put(
-                `http://localhost:3001/ModeleDossier/${id}`,
+                `http://localhost:4000/ModeleDossier/${id}`,
                 { name: newName },
                 {
                     headers: {

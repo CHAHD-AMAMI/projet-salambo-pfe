@@ -64,7 +64,7 @@ const GererGroupeDossier = () => {
   useEffect(() => {
     const fetchGroupes = async () => {
       try {
-        const response = await axios.get("http://localhost:3001/groupeDossiers");
+        const response = await axios.get("http://localhost:4000/groupeDossiers");
         setGroupes(response.data.groupes);
         setLoading(false);
       } catch (err) {
@@ -94,7 +94,7 @@ const GererGroupeDossier = () => {
     if (!confirmDeleteId) return;
     
     try {
-      await axios.delete(`http://localhost:3001/groupeDossiers/${confirmDeleteId}`);
+      await axios.delete(`http://localhost:4000/groupeDossiers/${confirmDeleteId}`);
       showModal("Succès", "Groupe supprimé avec succès !", "success");
       setGroupes(groupes.filter((g) => g._id !== confirmDeleteId)); // Remove the group from the state
       setConfirmDeleteId(null);

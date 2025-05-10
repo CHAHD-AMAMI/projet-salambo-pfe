@@ -8,7 +8,7 @@ import { FaFolder } from "react-icons/fa";
 
 // Create API instance with default config
 const api = axios.create({
-    baseURL: 'http://localhost:3001',
+    baseURL: 'http://localhost:4000',
     withCredentials: true,
 });
 

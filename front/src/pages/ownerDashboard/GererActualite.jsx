@@ -47,7 +47,7 @@ function ActualiteTableRow({ actualite, onDelete }) {
 
         if (result.isConfirmed) {
             try {
-                await axios.delete(`http://localhost:3001/actualite/${actualite._id}`);
+                await axios.delete(`http://localhost:4000/actualite/${actualite._id}`);
                 onDelete(actualite._id);
                 Swal.fire("Supprimée", "L’actualité a été supprimée.", "success");
             } catch (err) {
@@ -84,7 +84,7 @@ function ActualiteTable() {
     useEffect(() => {
         const fetchActualites = async () => {
             try {
-                const response = await axios.get("http://localhost:3001/actualite");
+                const response = await axios.get("http://localhost:4000/actualite");
                 setActualites(response.data);
             } catch (err) {
                 console.error("Erreur lors du chargement des actualités :", err);

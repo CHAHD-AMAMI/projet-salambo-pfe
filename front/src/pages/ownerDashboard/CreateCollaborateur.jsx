@@ -29,7 +29,7 @@ const CreateCollaborator = () => {
     console.log("Submitting form data:", formData); // Log formData for debugging
 
     try {
-      const response = await fetch("http://localhost:3001/users/create-collaborateur-account", {
+      const response = await fetch("http://localhost:4000/users/create-collaborateur-account", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),

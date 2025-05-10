@@ -18,7 +18,7 @@ export const LoginForm = () => {
     console.log("Password:", password); // Debugging log
 
     try {
-      const response = await axios.post("http://localhost:3001/auth/login", {
+      const response = await axios.post("http://localhost:4000/auth/login", {
         email,
         password,
       });

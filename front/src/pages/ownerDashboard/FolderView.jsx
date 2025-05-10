@@ -513,7 +513,7 @@ const FolderView = () => {
               <p className="font-bold mb-2">Informations de débogage:</p>
               <ul className="list-disc pl-5 space-y-1">
                 <li>URL: <code className="bg-gray-200 px-1 rounded">/folderView/{dossierId}</code></li>
-                <li>Vérifiez que le serveur backend est en cours d'exécution sur le port 3001</li>
+                <li>Vérifiez que le serveur backend est en cours d'exécution sur le port 4000</li>
                 <li>Vérifiez les informations d'identification et les permissions</li>
                 <li>ID du dossier peut être invalide</li>
               </ul>

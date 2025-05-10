@@ -14,7 +14,7 @@ function AffectationCollaborateur() {
   useEffect(() => {
     const fetchCollaborateurs = async () => {
       try {
-        const response = await axios.get("http://localhost:3001/users/collaborateurs");
+        const response = await axios.get("http://localhost:4000/users/collaborateurs");
         if (response.data && Array.isArray(response.data.collaborateurs)) {
           console.log('Collaborateurs:', response.data.collaborateurs); // Log for debugging
           setCollaborateurs(response.data.collaborateurs);
@@ -71,7 +71,7 @@ function AffectationCollaborateur() {
     console.log('Payload:', payload); // Log payload for debugging
 
     try {
-      const response = await axios.post("http://localhost:3001/affectations/assign", payload);
+      const response = await axios.post("http://localhost:4000/affectations/assign", payload);
       alert("Collaborateur assigné avec succès !");
       console.log("Response:", response.data);
       

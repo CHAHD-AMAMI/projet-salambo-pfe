@@ -30,7 +30,7 @@ const CreateClient = () => {
     console.log("Form Data to be sent:", formData);
     e.preventDefault();
     try {
-      const response = await axios.post("http://localhost:3001/users/createClient", formData);
+      const response = await axios.post("http://localhost:4000/users/createClient", formData);
       console.log("Client created successfully:", response.data);
       alert("Client crée avec succes!");
       navigate(`/AjoutDossierClient?clientId=${response.data.user._id}`);

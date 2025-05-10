@@ -130,7 +130,7 @@ app.get("/", (req, res) => {
 
 
 // Start Server
-const PORT = process.env.PORT || 3001;
+const PORT = process.env.PORT || 4000;
 if (process.env.NODE_ENV === "production") {
 	const __dirnamePath = path.resolve();
 	app.use(express.static(path.join(__dirnamePath, "../front/build")));

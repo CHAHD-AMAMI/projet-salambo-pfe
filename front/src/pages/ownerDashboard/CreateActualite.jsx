@@ -51,7 +51,7 @@ function CreateActualite() {
       });
 
       // Make the API request
-      const response = await axios.post("http://localhost:3001/actualite/", formDataToSend, {
+      const response = await axios.post("http://localhost:4000/actualite/", formDataToSend, {
         headers: {
           "Content-Type": "multipart/form-data",
           Authorization: `Bearer ${token}`, // Include token if required

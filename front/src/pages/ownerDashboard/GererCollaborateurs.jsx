@@ -9,7 +9,7 @@ import axios from "axios";
 // Fetch function for collaborateurs
 const fetchCollaborateurs = async () => {
   try {
-    const response = await fetch("http://localhost:3001/users/collaborateurs"); // Update this API endpoint
+    const response = await fetch("http://localhost:4000/users/collaborateurs"); // Update this API endpoint
     const data = await response.json();
     if (!response.ok) throw new Error(data.message || "Failed to fetch collaborateurs");
     return data.collaborateurs;
@@ -107,7 +107,7 @@ function CollaborateurListRow({ name, email, telephone, onDelete, collaborateurI
       });
 
       if (result.isConfirmed) {
-        await axios.delete(`http://localhost:3001/users/user/${collaborateurId}`);
+        await axios.delete(`http://localhost:4000/users/user/${collaborateurId}`);
         console.log(`Collaborateur ${name} deleted successfully`);
 
         Swal.fire({

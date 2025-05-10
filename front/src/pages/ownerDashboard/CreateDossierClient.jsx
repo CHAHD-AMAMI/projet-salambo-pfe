@@ -8,7 +8,7 @@ import Swal from "sweetalert2"; // Using Sweetalert2 for notifications
 
 // Create an axios instance with default config
 const api = axios.create({
-    baseURL: 'http://localhost:3001',
+    baseURL: 'http://localhost:4000',
     withCredentials: true,
 });
 

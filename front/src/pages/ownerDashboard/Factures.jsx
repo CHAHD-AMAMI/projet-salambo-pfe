@@ -64,7 +64,7 @@ function Factures() {
         const fetchFactures = async () => {
             try {
                 const token = localStorage.getItem("token");
-                const response = await axios.get("http://localhost:3001/factures/", {
+                const response = await axios.get("http://localhost:4000/factures/", {
                     headers: { Authorization: `Bearer ${token}` }
                 });
                 if (response.data.success) {
@@ -85,7 +85,7 @@ function Factures() {
         const token = localStorage.getItem("token");
 
         try {
-            const res = await axios.get(`http://localhost:3001/factures/${id}`, {
+            const res = await axios.get(`http://localhost:4000/factures/${id}`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
 
@@ -104,7 +104,7 @@ function Factures() {
     const handleDownload = async (id, invoiceName) => {
         const token = localStorage.getItem("token");
         try {
-            const res = await axios.get(`http://localhost:3001/factures/${id}/download`, {
+            const res = await axios.get(`http://localhost:4000/factures/${id}/download`, {
                 responseType: "blob",
                 headers: { Authorization: `Bearer ${token}` }
             });
@@ -127,7 +127,7 @@ function Factures() {
         if (!confirm("Êtes-vous sûr de vouloir supprimer cette facture ?")) return;
         const token = localStorage.getItem("token");
         try {
-            const res = await axios.delete(`http://localhost:3001/factures/${id}`, {
+            const res = await axios.delete(`http://localhost:4000/factures/${id}`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             if (res.data.success) {

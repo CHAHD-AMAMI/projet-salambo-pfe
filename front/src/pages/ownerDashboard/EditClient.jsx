@@ -23,7 +23,7 @@ const EditClient = ({ onClose, refreshClients }) => {
   useEffect(() => {
     const fetchClientData = async () => {
       try {
-        const response = await axios.get(`http://localhost:3001/users/user/${clientId}`);
+        const response = await axios.get(`http://localhost:4000/users/user/${clientId}`);
         console.log("Fetched client data:", response.data);
 
         // Access the user object inside response.data
@@ -72,7 +72,7 @@ const EditClient = ({ onClose, refreshClients }) => {
       console.log("Token being sent:", token); // Debug the token
 
       await axios.put(
-        `http://localhost:3001/users/user/${clientId}`,
+        `http://localhost:4000/users/user/${clientId}`,
         formData,
         {
           headers: {
