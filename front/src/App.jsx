@@ -16,8 +16,9 @@ import UpdateGuest from './pages/ownerDashboard/UpdateGuest';
 import GererCollaborateur from './pages/ownerDashboard/GererCollaborateurs';
 import CreateCollaborateur from './pages/ownerDashboard/CreateCollaborateur';
 import EditCollaborateur from './pages/ownerDashboard/EditCollaborateur';
-import GererModele from './pages/ownerDashboard/GererModele';
+import GererModeles from './pages/ownerDashboard/GererModeles';
 import FolderView from './pages/ownerDashboard/FolderView';
+import ModeleView from './pages/ownerDashboard/ModeleView';
 import CreateModele from './pages/ownerDashboard/CreateModele';
 import GererActualite from './pages/ownerDashboard/GererActualite';
 import Factures from './pages/ownerDashboard/Factures';
@@ -154,7 +155,15 @@ const App = () => {
           path="/modeles"
           element={
             <ProtectedRoute>
-              <GererModele />
+              <GererModeles />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/modeleView/:id"
+          element={
+            <ProtectedRoute>
+              <ModeleView />
             </ProtectedRoute>
           }
         />

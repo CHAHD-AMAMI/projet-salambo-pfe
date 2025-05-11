@@ -208,7 +208,7 @@ function ArborescenceItem({ id, name, date, onDelete, onEdit }) {
 
     const handleFolderClick = () => {
         console.log("Folder clicked:", id);
-        navigate(`/folderView/${id}`);
+        navigate(`/modeleView/${id}`);
     };
 
     const handleDeleteClick = () => {
@@ -271,7 +271,19 @@ function GererModele() {
                         Authorization: `Bearer ${localStorage.getItem("token")}`,
                     },
                 });
-                setModels(response.data);
+                
+                console.log("Réponse API:", response.data);
+                
+                // Vérifier la structure de la réponse et extraire les données correctement
+                if (response.data) {
+                    // La structure peut être { data: [...] } ou directement un tableau
+                    const modelesData = response.data.data || response.data;
+                    setModels(Array.isArray(modelesData) ? modelesData : []);
+                    console.log("Modèles extraits:", modelesData);
+                } else {
+                    setModels([]);
+                }
+                
                 setLoading(false);
             } catch (err) {
                 console.error("Error fetching models:", err);
