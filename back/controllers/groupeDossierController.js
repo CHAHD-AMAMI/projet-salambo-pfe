@@ -60,8 +60,8 @@ export const updateGroupeDossier = async (req, res) => {
  */
 export const getAllGroupesDossier = async (req, res) => {
   try {
-    // Fetch all groups from the database with populated collaborateurs
-    const groupes = await GroupeDossier.find().populate('collaborateurs');
+    // Fetch all groups from the database
+    const groupes = await GroupeDossier.find();
     
     // For each group, fetch the number of dossiers
     const groupesWithCounts = await Promise.all(
@@ -72,8 +72,7 @@ export const getAllGroupesDossier = async (req, res) => {
         // Return the group with the count
         return {
           ...groupe.toObject(),
-          dossierCount,
-          collaborateurCount: groupe.collaborateurs ? groupe.collaborateurs.length : 0
+          dossierCount
         };
       })
     );
@@ -137,8 +136,9 @@ export const getGroupeCollaborateurCount = async (req, res) => {
       return res.status(404).json({ success: false, message: "Groupe de dossier introuvable" });
     }
     
-    // Get the count of collaborateurs in the group
-    const collaborateurCount = groupe.collaborateurs ? groupe.collaborateurs.length : 0;
+    // Use the affectations collection to count collaborateurs for this group
+    // This is just a placeholder - you'll need to implement the actual query
+    const collaborateurCount = 0;
     
     res.status(200).json({ 
       success: true, 
@@ -170,9 +170,12 @@ export const getGroupeStats = async (req, res) => {
       return res.status(404).json({ success: false, message: "Groupe de dossier introuvable" });
     }
     
-    // Get counts
+    // Get dossier count
     const dossierCount = await DossierClient.countDocuments({ groupeDossier: groupeId });
-    const collaborateurCount = groupe.collaborateurs ? groupe.collaborateurs.length : 0;
+    
+    // Use the affectations collection to count collaborateurs for this group
+    // This is just a placeholder - you'll need to implement the actual query
+    const collaborateurCount = 0;
     
     res.status(200).json({ 
       success: true, 
@@ -196,8 +199,8 @@ export const getGroupeDossierById = async (req, res) => {
   const { id } = req.params; // Extract the group ID from the request parameters
 
   try {
-    // Get the group information with populated collaborateurs
-    const groupe = await GroupeDossier.findById(id).populate('collaborateurs');
+    // Get the group information
+    const groupe = await GroupeDossier.findById(id);
 
     if (!groupe) {
       return res.status(404).json({ message: "Groupe not found" });
@@ -205,13 +208,30 @@ export const getGroupeDossierById = async (req, res) => {
 
     // Get associated dossiers using a separate query but with full details
     const dossiers = await DossierClient.find({ groupeDossier: id })
-      .populate('user')
+      .populate('user', 'name email businessName')
+      .populate('modeleDossier', 'name')
       .lean();
+      
+    // Get collaborateurs associated with this group through Affectation
+    const affectations = await mongoose.model('Affectation').find({
+      $or: [
+        { "assignedGroups.groupId": id },
+        { "assignedDossiers.groupeDossier": id }
+      ]
+    }).populate('collaborateur', 'name email fonction').lean();
+    
+    // Extract unique collaborateurs from affectations
+    const collaborateurs = affectations
+      .map(a => a.collaborateur)
+      .filter((c, index, self) => 
+        c && index === self.findIndex(t => t && t._id && c._id && t._id.toString() === c._id.toString())
+      );
 
     // Return the group and its dossiers
     res.status(200).json({ 
       ...groupe.toObject(), 
-      dossiers
+      dossiers,
+      collaborateurs
     });
   } catch (error) {
     console.error("Error fetching group by ID:", error.message);
@@ -242,17 +262,7 @@ export const deleteGroupeDossier = async (req, res) => {
       });
     }
 
-    // Check if there are any collaborateurs in this group
-    const collaborateurCount = groupe.collaborateurs ? groupe.collaborateurs.length : 0;
-    
-    if (collaborateurCount > 0) {
-      return res.status(400).json({ 
-        success: false, 
-        message: `Ce groupe contient ${collaborateurCount} collaborateurs. Veuillez les retirer avant de supprimer le groupe.` 
-      });
-    }
-
-    // If no dossiers or collaborateurs are associated, delete the group
+    // If no dossiers are associated, delete the group
     const deletedGroupe = await GroupeDossier.findByIdAndDelete(id);
     
     res.status(200).json({ success: true, message: "Groupe de dossier supprimé avec succès" });

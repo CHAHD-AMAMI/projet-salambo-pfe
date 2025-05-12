@@ -122,7 +122,6 @@ function OwnerSidebar() {
           icon="🎫"
           onClick={() => navigate("/guests")}
         />
-     
         <MenuItem
           text="Opérateur maintenance"
           icon="🔧"

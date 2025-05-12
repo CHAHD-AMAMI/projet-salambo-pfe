@@ -4,44 +4,7 @@ import OwnerHeader from "./OwnerHeader";
 import OwnerSidebar from "./OwnerSidebar";
 import { useNavigate } from "react-router-dom";
 import Modal from "../../components/Modal";
-
-function DeleteIcon() {
-  return (
-    <svg
-      width="30"
-      height="30"
-      viewBox="0 0 30 30"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className="delete-icon"
-    >
-      <circle opacity="0.05" cx="15" cy="15" r="15" fill="#FF0000" />
-      <path
-        d="M17.7568 12.4229C17.8413 12.4229 17.9179 12.4679 17.9785 12.543C18.0349 12.6232 18.0629 12.7229 18.0547 12.8281C18.0537 12.8774 17.829 16.3109 17.7002 17.7578C17.6193 18.6475 17.1432 19.1873 16.4297 19.2021C15.8811 19.217 15.3444 19.2227 14.8164 19.2227C14.2559 19.2227 13.7078 19.217 13.1758 19.2021C12.4861 19.1822 12.0094 18.6326 11.9326 17.7578C11.8001 16.3057 11.5792 12.8768 11.5742 12.8281C11.5701 12.7229 11.5984 12.6232 11.6553 12.543C11.7113 12.4678 11.792 12.4229 11.877 12.4229H17.7568ZM15.6904 9C16.0651 9 16.4001 9.31509 16.4971 9.76465L16.5664 10.1387C16.6226 10.4424 16.8406 10.657 17.0918 10.6572H18.3281C18.4929 10.6572 18.6297 10.8224 18.6299 11.0322V11.2266C18.6299 11.4315 18.493 11.6016 18.3281 11.6016H11.3027C11.1374 11.6016 11 11.4315 11 11.2266V11.0322C11.0002 10.8224 11.1375 10.6572 11.3027 10.6572H12.5391C12.7899 10.657 13.008 10.4421 13.0645 10.1387L13.1299 9.79004C13.2305 9.31554 13.5608 9.00026 13.9395 9H15.6904Z"
-        fill="#FF0000"
-      />
-    </svg>
-  );
-}
-
-function EditIcon() {
-  return (
-    <svg
-      width="31"
-      height="30"
-      viewBox="0 0 31 30"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className="edit-icon"
-    >
-      <circle opacity="0.1" cx="15.4683" cy="15" r="15" fill="#5D5FEF" />
-      <path
-        d="M18.2631 17.0901C18.4684 17.0902 18.6352 17.2944 18.6352 17.5452C18.6351 17.7964 18.4683 18.0001 18.2631 18.0002H16.1576C15.9525 17.9999 15.7856 17.7963 15.7855 17.5452C15.7855 17.2945 15.9525 17.0904 16.1576 17.0901H18.2631ZM15.4066 10.4251C15.7431 9.90445 16.3299 9.85697 16.8031 10.3108L17.3471 10.8313C17.57 11.0415 17.7181 11.3192 17.7689 11.6106C17.8275 11.9311 17.7652 12.2456 17.5893 12.5178L14.351 17.5676C14.2024 17.7969 13.983 17.926 13.7484 17.9309L12.4574 17.9504C12.3871 17.9504 12.3286 17.8929 12.3129 17.8118L12.0189 16.2776C11.9682 15.9958 12.0198 15.7042 12.1684 15.4797L14.4643 11.8967C14.5034 11.8396 14.5736 11.8308 14.6205 11.8733L15.5863 12.8001C15.6489 12.8622 15.7356 12.8954 15.8256 12.8811C16.0171 12.8523 16.1459 12.6417 16.1264 12.4172C16.1146 12.3028 16.0677 12.2076 16.0053 12.136C15.9858 12.117 15.0779 11.2385 15.0668 11.2278C15.0081 11.1705 14.9964 11.0656 15.0434 10.9944L15.4066 10.4251Z"
-        fill="#5D5FEF"
-      />
-    </svg>
-  );
-}
+import { FaFolder, FaChevronDown, FaChevronUp, FaUsers, FaEdit, FaTrash, FaPen, FaPlus } from "react-icons/fa";
 
 const GererGroupeDossier = () => {
   const [groupes, setGroupes] = useState([]);
@@ -49,6 +12,19 @@ const GererGroupeDossier = () => {
   const [error, setError] = useState(null);
   const [modal, setModal] = useState({ isOpen: false, title: "", message: "", type: "info" });
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  const [expandedGroups, setExpandedGroups] = useState({});
+  const [groupDetails, setGroupDetails] = useState({});
+  const [editingGroup, setEditingGroup] = useState(null);
+  const [editingGroupName, setEditingGroupName] = useState("");
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [newGroupName, setNewGroupName] = useState("");
+  const [migrationData, setMigrationData] = useState({
+    showModal: false,
+    dossierId: null,
+    sourceGroupId: null,
+    targetGroupId: ""
+  });
   const navigate = useNavigate();
 
   // Close modal function
@@ -61,27 +37,184 @@ const GererGroupeDossier = () => {
     setModal({ isOpen: true, title, message, type });
   };
 
-  useEffect(() => {
-    const fetchGroupes = async () => {
-      try {
-        const response = await axios.get("http://localhost:4000/groupeDossiers");
-        setGroupes(response.data.groupes);
-        setLoading(false);
-      } catch (err) {
-        console.error("Erreur lors de la récupération des groupes :", err);
-        setError("Erreur lors de la récupération des groupes.");
-        setLoading(false);
-      }
-    };
-
-    fetchGroupes();
-  }, []);
-
-  const handleEdit = (groupeId) => {
-    navigate(`/modifierGroupeDossier/${groupeId}`); // Navigate to ModifierGroupeDossier with groupeId
+  const openEditModal = (group) => {
+    setEditingGroup(group);
+    setEditingGroupName(group.name);
+    setShowEditModal(true);
   };
 
-  const handleDeleteClick = (groupeId) => {
+  const closeEditModal = () => {
+    setShowEditModal(false);
+    setEditingGroup(null);
+    setEditingGroupName("");
+  };
+
+  const openCreateModal = () => {
+    setShowCreateModal(true);
+    setNewGroupName("");
+  };
+
+  const closeCreateModal = () => {
+    setShowCreateModal(false);
+    setNewGroupName("");
+  };
+
+  const openMigrationModal = (dossierId, sourceGroupId) => {
+    setMigrationData({
+      showModal: true,
+      dossierId,
+      sourceGroupId,
+      targetGroupId: ""
+    });
+  };
+
+  const closeMigrationModal = () => {
+    setMigrationData({
+      showModal: false,
+      dossierId: null,
+      sourceGroupId: null,
+      targetGroupId: ""
+    });
+  };
+
+  const fetchAllGroupDetails = async () => {
+    try {
+      setLoading(true);
+      
+      // First get all groups with basic info
+      const response = await axios.get("http://localhost:4000/groupeDossiers");
+      
+      // Get detailed info for each group including collaborateur counts
+      const detailedGroups = await Promise.all(
+        response.data.groupes.map(async (group) => {
+          try {
+            const detailResponse = await axios.get(`http://localhost:4000/groupeDossiers/${group._id}`);
+            
+            // Store full details in groupDetails
+            setGroupDetails(prev => ({
+              ...prev,
+              [group._id]: detailResponse.data
+            }));
+            
+            return {
+              ...group,
+              collaborateurCount: detailResponse.data.collaborateurs?.length || 0,
+              dossierCount: detailResponse.data.dossiers?.length || 0
+            };
+          } catch (err) {
+            console.error(`Error fetching details for group ${group._id}:`, err);
+            return group;
+          }
+        })
+      );
+      
+      setGroupes(detailedGroups);
+      setLoading(false);
+    } catch (err) {
+      console.error("Erreur lors de la récupération des groupes :", err);
+      setError("Erreur lors de la récupération des groupes.");
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchAllGroupDetails();
+    
+    // Set up auto-refresh every 30 seconds
+    const refreshInterval = setInterval(() => {
+      fetchAllGroupDetails();
+    }, 30000);
+    
+    // Clean up interval on component unmount
+    return () => clearInterval(refreshInterval);
+  }, []);
+
+  const handleSaveGroupName = async () => {
+    if (!editingGroup || !editingGroupName.trim()) return;
+    
+    try {
+      await axios.put(`http://localhost:4000/groupeDossiers/${editingGroup._id}`, {
+        name: editingGroupName
+      });
+      
+      closeEditModal();
+      showModal("Succès", "Nom du groupe mis à jour avec succès !", "success");
+      
+      // Refresh data
+      fetchAllGroupDetails();
+    } catch (err) {
+      console.error("Erreur lors de la mise à jour du nom du groupe :", err);
+      showModal("Erreur", "Erreur lors de la mise à jour du nom du groupe.", "error");
+    }
+  };
+
+  const handleCreateGroup = async () => {
+    if (!newGroupName.trim()) return;
+    
+    try {
+      // Same API endpoint as in AjoutGroupeDossier
+      await axios.post("http://localhost:4000/groupeDossiers/create", {
+        name: newGroupName
+      });
+      
+      closeCreateModal();
+      showModal("Succès", "Groupe créé avec succès!", "success");
+      
+      // Refresh data
+      fetchAllGroupDetails();
+    } catch (err) {
+      console.error("Erreur lors de la création du groupe :", err);
+      showModal("Erreur", err.response?.data?.message || "Erreur lors de la création du groupe.", "error");
+    }
+  };
+
+  const handleMigration = async () => {
+    const { dossierId, sourceGroupId, targetGroupId } = migrationData;
+    
+    if (!dossierId || !targetGroupId) {
+      showModal("Erreur", "Veuillez sélectionner un groupe cible", "error");
+      return;
+    }
+    
+    try {
+      const response = await axios.post(`http://localhost:4000/groupeDossiers/migrate`, {
+        dossierId,
+        targetGroupId
+      });
+      
+      if (response.data.success) {
+        closeMigrationModal();
+        showModal("Succès", "Dossier migré avec succès", "success");
+        
+        // Refresh all data to update counts
+        fetchAllGroupDetails();
+      } else {
+        showModal("Erreur", response.data.message || "Erreur lors de la migration", "error");
+      }
+    } catch (err) {
+      console.error("Erreur lors de la migration :", err);
+      showModal(
+        "Erreur", 
+        "Erreur lors de la migration: " + (err.response?.data?.message || err.message), 
+        "error"
+      );
+    }
+  };
+
+  const toggleGroupExpansion = async (groupId) => {
+    setExpandedGroups(prev => ({
+      ...prev,
+      [groupId]: !prev[groupId]
+    }));
+  };
+
+  const handleEdit = (e, group) => {
+    e.stopPropagation();
+    openEditModal(group);
+  };
+
+  const handleDeleteClick = (e, groupeId) => {
+    e.stopPropagation();
     setConfirmDeleteId(groupeId);
     showModal(
       "Confirmation", 
@@ -96,11 +229,13 @@ const GererGroupeDossier = () => {
     try {
       await axios.delete(`http://localhost:4000/groupeDossiers/${confirmDeleteId}`);
       showModal("Succès", "Groupe supprimé avec succès !", "success");
-      setGroupes(groupes.filter((g) => g._id !== confirmDeleteId)); // Remove the group from the state
+      setGroupes(groupes.filter((g) => g._id !== confirmDeleteId));
       setConfirmDeleteId(null);
+      
+      // Refresh data
+      fetchAllGroupDetails();
     } catch (error) {
       console.error("Erreur lors de la suppression du groupe :", error);
-      // Display the server error message if available, otherwise show a generic message
       showModal(
         "Erreur", 
         error.response?.data?.message || "Erreur lors de la suppression du groupe.", 
@@ -110,82 +245,191 @@ const GererGroupeDossier = () => {
   };
 
   return (
-    <div className="overflow-hidden bg-zinc-100">
+    <div className="overflow-hidden min-h-screen bg-gray-50">
       <OwnerHeader />
-      <div className="z-10 w-full max-w-[1386px] max-md:max-w-full">
-        <div className="flex gap-5 max-md:flex-col max-md:">
-          <div className="w-[18%] max-md:ml-0 max-md:w-full">
+      <div className="max-w-screen-xl mx-auto px-4 py-4">
+        <div className="flex flex-col md:flex-row">
+          <div className="w-full md:w-64">
             <OwnerSidebar />
           </div>
-          <section className="mt-3 mr-3 w-[90%] max-md:w-full bg-white rounded-xl shadow p-6">
-            <div className="flex justify-between items-center mb-4">
-              <a href="#" className="text-indigo-600 hover:underline font-medium">
-                Gérer Groupe Dossier
-              </a>
-              <button
-                onClick={() => navigate("/AjoutGroupeDossier")}
-                className="bg-indigo-700 text-white font-semibold px-4 py-2 rounded-lg shadow hover:bg-indigo-800 transition-all text-sm"
-              >
-                + Créer un Nouveau Groupe de Dossiers
-              </button>
-            </div>
-            <div>
-              <h2 className="text-base font-medium mb-2">Groupe Dossier</h2>
-              <div className="overflow-x-auto">
-                {loading ? (
-                  <p className="text-center text-gray-500">Chargement...</p>
-                ) : error ? (
-                  <p className="text-center text-red-500">{error}</p>
-                ) : (
-                  <table className="min-w-full rounded-xl overflow-hidden">
-                    <thead>
-                      <tr className="text-left text-sm text-gray-700">
-                        <th className="px-4 py-2">Nom Groupe Dossier</th>
-                        <th className="px-4 py-2">Nombre De Client</th>
-                        <th className="px-4 py-2">Nombre De Collaborateur</th>
-                        <th className="px-4 py-2"></th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {groupes.map((g, idx) => (
-                        <tr key={idx}>
-                          <td className="px-4 py-2 bg-gray-100 font-medium text-gray-700 rounded-l-lg border-t border-b border-gray-200">
-                            {g.name}
-                          </td>
-                          <td className="px-4 py-2 border-t border-b border-gray-200">
-                            <div className="flex items-center gap-2">
-                              <span>{g.dossierCount}</span>
-                            </div>
-                          </td>
-                          <td className="px-4 py-2 border-t border-b border-gray-200">
-                            <div className="flex items-center gap-2">
-                              <span>{g.collaborateurCount}</span>
-                            </div>
-                          </td>
-                          <td className="px-4 py-2 border-t border-b border-gray-200 rounded-r-lg">
-                            <div className="flex items-center">
-                              <button
-                                className="ml-2.5"
-                                onClick={() => handleEdit(g._id)} // Pass the group ID directly
-                              >
-                                <EditIcon />
-                              </button>
-                              <button
-                                className="ml-2.5"
-                                onClick={() => handleDeleteClick(g._id)} // Call the delete function
-                              >
-                                <DeleteIcon />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                )}
+          
+          <div className="flex-1 mx-4">
+            <div className="bg-white rounded-lg shadow-sm p-4">
+              <div className="flex justify-between items-center mb-6">
+                <h1 className="text-xl font-semibold text-gray-800">Gérer Groupes Dossiers</h1>
+                <button
+                  onClick={openCreateModal}
+                  className="bg-blue-600 hover:bg-blue-700 text-white rounded-lg px-4 py-2 text-sm font-medium flex items-center"
+                >
+                  <FaPlus className="mr-2" /> Créer un nouveau groupe
+                </button>
               </div>
+              
+              {loading && groupes.length === 0 ? (
+                <div className="flex justify-center py-12">
+                  <div className="animate-spin rounded-full h-8 w-8 border-2 border-blue-500 border-t-transparent"></div>
+                </div>
+              ) : error ? (
+                <div className="text-center py-8">
+                  <p className="text-red-500">{error}</p>
+                  <button onClick={fetchAllGroupDetails} className="text-blue-500 underline mt-2">
+                    Réessayer
+                  </button>
+                </div>
+              ) : (
+                <div>
+                  {groupes.map(g => (
+                    <div key={g._id} className="mb-4">
+                      <div
+                        onClick={() => toggleGroupExpansion(g._id)}
+                        className={`flex items-center justify-between p-4 bg-gray-50 border border-gray-200 rounded-lg cursor-pointer ${expandedGroups[g._id] ? 'rounded-b-none border-b-0' : ''}`}
+                      >
+                        <div className="flex items-center">
+                          {expandedGroups[g._id] ? <FaChevronUp className="text-blue-500 mr-2" /> : <FaChevronDown className="text-blue-500 mr-2" />}
+                          <span className="font-medium">{g.name}</span>
+                        </div>
+                        
+                        <div className="flex items-center">
+                          <div className="flex items-center mr-4">
+                            <span className="text-sm text-gray-600 mr-2">Dossiers:</span>
+                            <span className="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-1 rounded-full">{g.dossierCount || 0}</span>
+                          </div>
+                          
+                          <div className="flex items-center mr-4">
+                            <span className="text-sm text-gray-600 mr-2">Collaborateurs:</span>
+                            <span className="bg-purple-100 text-purple-800 text-xs font-medium px-2.5 py-1 rounded-full">{g.collaborateurCount || 0}</span>
+                          </div>
+                          
+                          <button
+                            onClick={(e) => handleEdit(e, g)}
+                            className="p-1.5 text-blue-600 hover:bg-blue-50 rounded mr-1"
+                            title="Modifier"
+                          >
+                            <FaPen size={14} />
+                          </button>
+                          
+                          <button
+                            onClick={(e) => handleDeleteClick(e, g._id)}
+                            className="p-1.5 text-red-600 hover:bg-red-50 rounded"
+                            title="Supprimer"
+                          >
+                            <FaTrash size={14} />
+                          </button>
+                        </div>
+                      </div>
+                      
+                      {expandedGroups[g._id] && (
+                        <div className="border border-t-0 border-gray-200 rounded-b-lg bg-white p-4">
+                          {/* Dossiers section */}
+                          <div className="mb-4">
+                            <h3 className="font-medium text-sm mb-2 flex items-center">
+                              <FaFolder className="mr-2 text-blue-500" /> Dossiers dans ce groupe
+                            </h3>
+                            
+                            {groupDetails[g._id]?.dossiers && groupDetails[g._id].dossiers.length > 0 ? (
+                              <table className="min-w-full divide-y divide-gray-200">
+                                <thead className="bg-gray-50">
+                                  <tr>
+                                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nom</th>
+                                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date de création</th>
+                                    <th scope="col" className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                  </tr>
+                                </thead>
+                                <tbody className="bg-white divide-y divide-gray-200">
+                                  {groupDetails[g._id].dossiers.map(dossier => (
+                                    <tr key={dossier._id} className="hover:bg-gray-50">
+                                      <td className="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">
+                                        <div className="flex items-center">
+                                          <FaFolder className="mr-2 text-blue-500" />
+                                          <a href={`/folderView/${dossier._id}`} className="hover:underline">{dossier.name}</a>
+                                        </div>
+                                      </td>
+                                      <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">{dossier.email || "N/A"}</td>
+                                      <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">
+                                        {dossier.createdAt ? new Date(dossier.createdAt).toLocaleDateString("fr-FR") : "N/A"}
+                                      </td>
+                                      <td className="px-4 py-3 whitespace-nowrap text-right text-sm">
+                                        <div className="flex justify-end space-x-2">
+                                          <a
+                                            href={`/modifierDossier/${dossier._id}`}
+                                            className="text-xs bg-indigo-50 text-indigo-600 px-2.5 py-1 rounded-md hover:bg-indigo-100"
+                                          >
+                                            Éditer
+                                          </a>
+                                          <button
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              openMigrationModal(dossier._id, g._id);
+                                            }}
+                                            className="text-xs bg-blue-50 text-blue-600 px-2.5 py-1 rounded-md hover:bg-blue-100"
+                                          >
+                                            Migrer
+                                          </button>
+                                        </div>
+                                      </td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            ) : (
+                              <div className="text-center py-4 bg-gray-50 rounded-lg">
+                                <p className="text-gray-500 text-sm">Aucun dossier dans ce groupe</p>
+                              </div>
+                            )}
+                          </div>
+                          
+                          {/* Collaborateurs section */}
+                          <div>
+                            <h3 className="font-medium text-sm mb-2 flex items-center">
+                              <FaUsers className="mr-2 text-purple-500" /> Collaborateurs assignés
+                            </h3>
+                            
+                            {groupDetails[g._id]?.collaborateurs && groupDetails[g._id].collaborateurs.length > 0 ? (
+                              <table className="min-w-full divide-y divide-gray-200">
+                                <thead className="bg-gray-50">
+                                  <tr>
+                                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nom</th>
+                                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fonction</th>
+                                  </tr>
+                                </thead>
+                                <tbody className="bg-white divide-y divide-gray-200">
+                                  {groupDetails[g._id].collaborateurs.map((collab, idx) => (
+                                    <tr key={idx} className="hover:bg-gray-50">
+                                      <td className="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">{collab.name || "N/A"}</td>
+                                      <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">{collab.email || "N/A"}</td>
+                                      <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">{collab.fonction || "N/A"}</td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            ) : (
+                              <div className="text-center py-4 bg-gray-50 rounded-lg">
+                                <p className="text-gray-500 text-sm">Aucun collaborateur assigné à ce groupe</p>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                  
+                  {groupes.length === 0 && (
+                    <div className="text-center py-12">
+                      <p className="text-gray-500 mb-4">Aucun groupe de dossiers trouvé</p>
+                      <button
+                        onClick={openCreateModal}
+                        className="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700"
+                      >
+                        Créer un nouveau groupe
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
-          </section>
+          </div>
         </div>
       </div>
       
@@ -200,6 +444,137 @@ const GererGroupeDossier = () => {
         confirmText={confirmDeleteId ? "Supprimer" : null}
         cancelText={confirmDeleteId ? "Annuler" : "Fermer"}
       />
+      
+      {/* Edit Group Name Modal */}
+      {showEditModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-md mx-auto">
+            <div className="px-6 py-4">
+              <div className="text-lg font-medium text-gray-900 mb-4">Modifier le nom du groupe</div>
+              
+              <div className="mb-4">
+                <label htmlFor="groupName" className="block text-sm font-medium text-gray-700 mb-2">
+                  Nom du groupe
+                </label>
+                <input
+                  id="groupName"
+                  type="text"
+                  value={editingGroupName}
+                  onChange={(e) => setEditingGroupName(e.target.value)}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 bg-white"
+                  required
+                />
+              </div>
+            </div>
+            
+            <div className="px-6 py-3 bg-gray-50 flex justify-end space-x-3">
+              <button
+                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm font-medium"
+                onClick={handleSaveGroupName}
+                disabled={!editingGroupName.trim()}
+              >
+                Sauvegarder
+              </button>
+              <button
+                className="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 text-sm font-medium"
+                onClick={closeEditModal}
+              >
+                Annuler
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      
+      {/* Create Group Modal */}
+      {showCreateModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-md mx-auto">
+            <div className="px-6 py-4">
+              <div className="text-lg font-medium text-gray-900 mb-4">Créer un nouveau groupe</div>
+              
+              <div className="mb-4">
+                <label htmlFor="newGroupName" className="block text-sm font-medium text-gray-700 mb-2">
+                  Nom du groupe
+                </label>
+                <input
+                  id="newGroupName"
+                  type="text"
+                  value={newGroupName}
+                  onChange={(e) => setNewGroupName(e.target.value)}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 bg-white"
+                  required
+                />
+              </div>
+            </div>
+            
+            <div className="px-6 py-3 bg-gray-50 flex justify-end space-x-3">
+              <button
+                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm font-medium"
+                onClick={handleCreateGroup}
+                disabled={!newGroupName.trim()}
+              >
+                Créer
+              </button>
+              <button
+                className="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 text-sm font-medium"
+                onClick={closeCreateModal}
+              >
+                Annuler
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      
+      {/* Migration Modal */}
+      {migrationData.showModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-md mx-auto">
+            <div className="px-6 py-4">
+              <div className="text-lg font-medium text-gray-900 mb-4">Migrer vers un autre groupe</div>
+              
+              <div className="mb-4">
+                <label htmlFor="targetGroup" className="block text-sm font-medium text-gray-700 mb-2">
+                  Sélectionner le groupe cible
+                </label>
+                <select
+                  id="targetGroup"
+                  value={migrationData.targetGroupId}
+                  onChange={(e) => setMigrationData({...migrationData, targetGroupId: e.target.value})}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 bg-white"
+                  required
+                >
+                  <option value="">Sélectionner un groupe...</option>
+                  {groupes
+                    .filter(g => g._id !== migrationData.sourceGroupId)
+                    .map(group => (
+                      <option key={group._id} value={group._id}>
+                        {group.name}
+                      </option>
+                    ))}
+                </select>
+              </div>
+            </div>
+            
+            <div className="px-6 py-3 bg-gray-50 flex justify-end space-x-3">
+              <button
+                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm font-medium"
+                onClick={handleMigration}
+                disabled={!migrationData.targetGroupId}
+              >
+                Confirmer
+              </button>
+              <button
+                className="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 text-sm font-medium"
+                onClick={closeMigrationModal}
+              >
+                Annuler
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

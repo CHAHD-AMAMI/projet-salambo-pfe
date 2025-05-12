@@ -128,13 +128,13 @@ const RecursiveFolder = ({ folder, level = 0, onAddSubfolder, onEdit, onDelete, 
         <div className="pl-4 border-l-2 border-gray-200">
           {folder.subFolders.map((subfolder, index) => (
             <RecursiveFolder
-              key={folder._id ? `${folder._id}-${index}` : index}
+              key={subfolder.id || index}
               folder={subfolder}
               level={level + 1}
               onAddSubfolder={onAddSubfolder}
               onEdit={onEdit}
               onDelete={onDelete}
-              parentPath={[...parentPath, folder._id ? folder._id : index]}
+              parentPath={[...parentPath, folder.id]}
             />
           ))}
         </div>
@@ -220,45 +220,65 @@ function CreateModele() {
       // Sous-dossier imbriqué
       else {
         let currentLevel = updatedFolders;
-        let currentFolder = null;
+        let targetFolder = null;
         
-        // Trouver le premier dossier dans le chemin
-        const firstIndex = currentLevel.findIndex(f => f.id === parentPath[0]);
-        if (firstIndex === -1) {
-          console.error("Dossier non trouvé");
+        // Chercher le dossier racine dans le chemin
+        const rootIndex = currentLevel.findIndex(f => f.id === parentPath[0]);
+        if (rootIndex === -1) {
+          console.error("Dossier racine non trouvé");
           return;
         }
         
-        currentFolder = currentLevel[firstIndex];
+        targetFolder = currentLevel[rootIndex];
         
-        // Parcourir le chemin pour trouver le dossier parent
-        for (let i = 1; i < parentPath.length; i++) {
-          if (!currentFolder.subFolders) {
-            currentFolder.subFolders = [];
-            break;
+        // Si le chemin a plus d'un niveau, parcourir la hiérarchie
+        if (parentPath.length > 1) {
+          for (let i = 1; i < parentPath.length; i++) {
+            const nextId = parentPath[i];
+            if (!targetFolder.subFolders) {
+              targetFolder.subFolders = [];
+              break;
+            }
+            
+            const nextIndex = targetFolder.subFolders.findIndex(f => f.id === nextId);
+            if (nextIndex === -1) {
+              console.error(`Sous-dossier non trouvé avec ID: ${nextId}`);
+              return;
+            }
+            
+            targetFolder = targetFolder.subFolders[nextIndex];
           }
-          
-          const nextId = parentPath[i];
-          const nextIndex = currentFolder.subFolders.findIndex(f => f.id === nextId);
-          
-          if (nextIndex === -1) {
-            console.error(`Sous-dossier non trouvé avec ID: ${nextId}`);
-            return;
-          }
-          
-          currentFolder = currentFolder.subFolders[nextIndex];
         }
         
-        if (!currentFolder.subFolders) {
-          currentFolder.subFolders = [];
+        // Chercher le dossier actuel où ajouter le sous-dossier
+        const targetIndex = targetFolder.subFolders ? 
+          targetFolder.subFolders.findIndex(f => f.id === folder.id) : -1;
+          
+        if (targetIndex === -1) {
+          // Si on ne trouve pas le dossier, on ajoute le sous-dossier au dossier cible courant
+          if (!targetFolder.subFolders) {
+            targetFolder.subFolders = [];
+          }
+          if (targetFolder.id === folder.id) {
+            targetFolder.subFolders.push({
+              name: folderName,
+              subFolders: [],
+              id: `temp-${Date.now()}`
+            });
+          } else {
+            console.error("Dossier cible non trouvé");
+          }
+        } else {
+          // Sinon, on ajoute au sous-dossier trouvé
+          if (!targetFolder.subFolders[targetIndex].subFolders) {
+            targetFolder.subFolders[targetIndex].subFolders = [];
+          }
+          targetFolder.subFolders[targetIndex].subFolders.push({
+            name: folderName,
+            subFolders: [],
+            id: `temp-${Date.now()}`
+          });
         }
-        
-        // Ajouter le nouveau sous-dossier
-        currentFolder.subFolders.push({
-          name: folderName,
-          subFolders: [],
-          id: `temp-${Date.now()}`
-        });
       }
       
       setFolders(updatedFolders);
@@ -295,39 +315,50 @@ function CreateModele() {
       // Sous-dossier imbriqué
       else {
         let currentLevel = updatedFolders;
-        let currentFolder = null;
+        let targetFolder = null;
         
-        // Trouver le premier dossier dans le chemin
-        const firstIndex = currentLevel.findIndex(f => f.id === parentPath[0]);
-        if (firstIndex === -1) {
-          console.error("Dossier non trouvé");
+        // Chercher le dossier racine dans le chemin
+        const rootIndex = currentLevel.findIndex(f => f.id === parentPath[0]);
+        if (rootIndex === -1) {
+          console.error("Dossier racine non trouvé");
           return;
         }
         
-        currentFolder = currentLevel[firstIndex];
+        targetFolder = currentLevel[rootIndex];
         
-        // Parcourir le chemin pour trouver le dossier parent
-        for (let i = 1; i < parentPath.length; i++) {
-          if (!currentFolder.subFolders) {
-            break;
+        // Si le chemin a plus d'un niveau, parcourir la hiérarchie
+        if (parentPath.length > 1) {
+          for (let i = 1; i < parentPath.length; i++) {
+            const nextId = parentPath[i];
+            if (!targetFolder.subFolders) {
+              targetFolder.subFolders = [];
+              break;
+            }
+            
+            const nextIndex = targetFolder.subFolders.findIndex(f => f.id === nextId);
+            if (nextIndex === -1) {
+              console.error(`Sous-dossier non trouvé avec ID: ${nextId}`);
+              return;
+            }
+            
+            targetFolder = targetFolder.subFolders[nextIndex];
           }
-          
-          const nextId = parentPath[i];
-          const nextIndex = currentFolder.subFolders.findIndex(f => f.id === nextId);
-          
-          if (nextIndex === -1) {
-            console.error(`Sous-dossier non trouvé avec ID: ${nextId}`);
-            return;
-          }
-          
-          currentFolder = currentFolder.subFolders[nextIndex];
         }
         
-        // Trouver et modifier le dossier ciblé dans les sous-dossiers du dossier parent
-        const targetIndex = currentFolder.subFolders.findIndex(f => f.id === folder.id);
-        if (targetIndex !== -1) {
-          currentFolder.subFolders[targetIndex].name = newName;
+        // Maintenant targetFolder est le dossier parent, chercher le sous-dossier à modifier
+        if (!targetFolder.subFolders) {
+          targetFolder.subFolders = [];
+          return;
         }
+        
+        const subFolderIndex = targetFolder.subFolders.findIndex(f => f.id === folder.id);
+        if (subFolderIndex === -1) {
+          console.error(`Sous-dossier cible non trouvé avec ID: ${folder.id}`);
+          return;
+        }
+        
+        // Modifier le nom du sous-dossier
+        targetFolder.subFolders[subFolderIndex].name = newName;
       }
       
       setFolders(updatedFolders);
@@ -359,38 +390,43 @@ function CreateModele() {
       // Sous-dossier imbriqué
       else {
         let currentLevel = updatedFolders;
-        let currentFolder = null;
+        let targetFolder = null;
         
-        // Trouver le premier dossier dans le chemin
-        const firstIndex = currentLevel.findIndex(f => f.id === parentPath[0]);
-        if (firstIndex === -1) {
-          console.error("Dossier non trouvé");
+        // Chercher le dossier racine dans le chemin
+        const rootIndex = currentLevel.findIndex(f => f.id === parentPath[0]);
+        if (rootIndex === -1) {
+          console.error("Dossier racine non trouvé");
           return;
         }
         
-        currentFolder = currentLevel[firstIndex];
+        targetFolder = currentLevel[rootIndex];
         
-        // Parcourir le chemin pour trouver le dossier parent
-        for (let i = 1; i < parentPath.length; i++) {
-          if (!currentFolder.subFolders) {
-            break;
+        // Si le chemin a plus d'un niveau, parcourir la hiérarchie
+        if (parentPath.length > 1) {
+          for (let i = 1; i < parentPath.length; i++) {
+            const nextId = parentPath[i];
+            if (!targetFolder.subFolders) {
+              targetFolder.subFolders = [];
+              break;
+            }
+            
+            const nextIndex = targetFolder.subFolders.findIndex(f => f.id === nextId);
+            if (nextIndex === -1) {
+              console.error(`Sous-dossier non trouvé avec ID: ${nextId}`);
+              return;
+            }
+            
+            targetFolder = targetFolder.subFolders[nextIndex];
           }
-          
-          const nextId = parentPath[i];
-          const nextIndex = currentFolder.subFolders.findIndex(f => f.id === nextId);
-          
-          if (nextIndex === -1) {
-            console.error(`Sous-dossier non trouvé avec ID: ${nextId}`);
-            return;
-          }
-          
-          currentFolder = currentFolder.subFolders[nextIndex];
         }
         
-        // Filtrer le dossier à supprimer des sous-dossiers du dossier parent
-        if (currentFolder.subFolders) {
-          currentFolder.subFolders = currentFolder.subFolders.filter(f => f.id !== folder.id);
+        // Maintenant targetFolder est le dossier parent, filtrer le sous-dossier à supprimer
+        if (!targetFolder.subFolders) {
+          targetFolder.subFolders = [];
+          return;
         }
+        
+        targetFolder.subFolders = targetFolder.subFolders.filter(f => f.id !== folder.id);
         
         setFolders(updatedFolders);
       }
@@ -597,3 +633,4 @@ function CreateModele() {
 }
 
 export default CreateModele;
+

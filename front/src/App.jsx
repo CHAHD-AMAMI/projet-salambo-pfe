@@ -24,9 +24,8 @@ import GererActualite from './pages/ownerDashboard/GererActualite';
 import Factures from './pages/ownerDashboard/Factures';
 import EditActualite from './pages/ownerDashboard/EditActualite';
 import GererGroupeDossier from './pages/ownerDashboard/GererGroupeDossier';
-import AjoutGroupeDossier from './pages/ownerDashboard/AjoutGroupeDossier';
-import ModifierGroupeDossier from './pages/ownerDashboard/ModifierGroupeDossier';
 import AffectationCollaborateur from './pages/ownerDashboard/AffectationCollaborateur';
+import TableauAffectation from './pages/ownerDashboard/TableauAffectation';
 import OwnerTrash from './pages/ownerDashboard/OwnerTrash';
 import GererDossierClient from './pages/ownerDashboard/GererDossierClient';
 import CreateDossierClient from './pages/ownerDashboard/CreateDossierClient';
@@ -34,6 +33,8 @@ import GererAdmin from './pages/ownerDashboard/GererAdmin';
 import CreateAdmin from './pages/ownerDashboard/CreateAdmin';
 import Historique from './pages/ownerDashboard/Historique';
 import ModifierDossier from './pages/ownerDashboard/ModifierDossier';
+import GererModele from './pages/ownerDashboard/GererModele';
+
 const App = () => {
   return (
     <div>
@@ -223,57 +224,8 @@ const App = () => {
             </ProtectedRoute>
           }
         />
-                      <Route
-          path="/AjoutGroupeDossier"
-          element={
-            <ProtectedRoute>
-              <AjoutGroupeDossier />
-            </ProtectedRoute>
-          }
-        />
-             
-        <Route
-          path="/modifierGroupeDossier/:groupeId"
-          element={
-            <ProtectedRoute>
-              <ModifierGroupeDossier />
-            </ProtectedRoute>
-          }
-        />  
-          <Route
-          path="/affectationCollaborateur"
-          element={
-            <ProtectedRoute>
-              <AffectationCollaborateur />
-            </ProtectedRoute>
-          }
-        />     
-                  <Route
-          path="/corbeille"
-          element={
-            <ProtectedRoute>
-              <OwnerTrash />
-            </ProtectedRoute>
-          }
-        />     
-                          <Route
-          path="/GererDossierClient"
-          element={
-            <ProtectedRoute>
-              <GererDossierClient />
-            </ProtectedRoute>
-          }
-        /> 
                 <Route
-          path="/AjoutDossierClient"
-          element={
-            <ProtectedRoute>
-              <CreateDossierClient />
-            </ProtectedRoute>
-          }
-        />
-                <Route
-          path="/modifierDossier/:dossierId"
+          path="/modifierDossier/:id"
           element={
             <ProtectedRoute>
               <ModifierDossier />
@@ -301,6 +253,46 @@ const App = () => {
           element={
             <ProtectedRoute>
               <Historique />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/gererDossierClient"
+          element={
+            <ProtectedRoute>
+              <GererDossierClient />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/ajoutDossierClient"
+          element={
+            <ProtectedRoute>
+              <CreateDossierClient />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/affectationCollaborateur"
+          element={
+            <ProtectedRoute>
+              <AffectationCollaborateur />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/corbeille"
+          element={
+            <ProtectedRoute>
+              <OwnerTrash />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/owner/tableau-affectation"
+          element={
+            <ProtectedRoute>
+              <TableauAffectation />
             </ProtectedRoute>
           }
         />

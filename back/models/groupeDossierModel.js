@@ -7,11 +7,7 @@ const groupeDossierSchema = new Schema({
     type: String,
     required: true,
     unique: true,
-  },
-  collaborateurs: [{
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User', // Reference to User (collaborators)
-  }],
+  }
 }, { timestamps: true });
 
 const GroupeDossier = model('GroupeDossier', groupeDossierSchema);

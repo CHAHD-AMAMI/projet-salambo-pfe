@@ -4,69 +4,298 @@ import DossierClient from "../models/dossierClientModel.js";
 import User from "../models/userModel.js";
 
 /**
- * Assign a Collaborateur to specific Dossiers in a GroupeDossier
+ * Assign a Collaborateur to groups and/or specific dossiers
+ * Two missions: 
+ * 1. Group management (entire groups assigned)
+ * 2. Individual dossier management (specific dossiers assigned)
  */
 export const assignCollaborateur = async (req, res) => {
     try {
-        const { groupeDossierName, dossierNames, collaborateurName } = req.body;
+        const { 
+            groupeDossierIds, 
+            selectedDossierIds, 
+            collaborateurId,
+            fonction,
+            assignAllDossiers
+        } = req.body;
 
         // Validate input
-        if (!groupeDossierName || !dossierNames || !collaborateurName || !Array.isArray(dossierNames)) {
+        if (!collaborateurId) {
             return res.status(400).json({
                 success: false,
-                message: "groupeDossierName, dossierNames (array), and collaborateurName are required",
+                message: "L'identifiant du collaborateur est requis",
             });
         }
 
-        // Find the GroupeDossier by name
-        const group = await GroupeDossier.findOne({ name: groupeDossierName }).populate("dossiers");
-        if (!group) {
-            return res.status(404).json({ success: false, message: "Groupe de dossier introuvable" });
-        }
-
-        // Find the DossierClients by their names within the group
-        const dossiers = await DossierClient.find({ 
-            name: { $in: dossierNames }, 
-            groupeDossier: group._id 
-        });
-        if (!dossiers.length || dossiers.length !== dossierNames.length) {
-            return res.status(404).json({ success: false, message: "Certains dossiers sont introuvables dans ce groupe" });
-        }
-
-        // Find the Collaborateur by name
-        const collaborateur = await User.findOne({ name: collaborateurName });
+        // Find the Collaborateur
+        const collaborateur = await User.findById(collaborateurId);
         if (!collaborateur) {
-            return res.status(404).json({ success: false, message: "Collaborateur introuvable" });
+            return res.status(404).json({ 
+                success: false, 
+                message: "Collaborateur introuvable" 
+            });
         }
 
-        // Check if an Affectation already exists for this collaborateur and groupeDossier
+        // Check if we have group assignments or individual dossier assignments
+        const hasGroupAssignments = Array.isArray(groupeDossierIds) && groupeDossierIds.length > 0;
+        const hasDossierAssignments = Array.isArray(selectedDossierIds) && selectedDossierIds.length > 0;
+
+        if (!hasGroupAssignments && !hasDossierAssignments) {
+            return res.status(400).json({
+                success: false,
+                message: "Vous devez sélectionner au moins un groupe ou un dossier individuel",
+            });
+        }
+
+        // Find existing affectation or create a new one
         let affectation = await Affectation.findOne({
-            groupeDossier: group._id,
-            collaborateur: collaborateur._id,
+            collaborateur: collaborateurId
         });
 
         if (!affectation) {
-            // Create a new Affectation if none exists
             affectation = new Affectation({
-                groupeDossier: group._id,
-                assignedDossiers: dossiers.map(dossier => ({ dossierId: dossier._id })),
-                collaborateur: collaborateur._id,
+                collaborateur: collaborateurId,
+                fonction: fonction || collaborateur.fonction,
+                assignedGroups: [],
+                assignedDossiers: []
             });
-        } else {
-            // Update existing Affectation by adding new dossiers (avoid duplicates)
-            const newDossierIds = dossiers.map(dossier => dossier._id);
-            const existingDossierIds = affectation.assignedDossiers.map(d => d.dossierId.toString());
-            const dossiersToAdd = newDossierIds.filter(id => !existingDossierIds.includes(id.toString()));
-            if (dossiersToAdd.length > 0) {
-                affectation.assignedDossiers.push(...dossiersToAdd.map(id => ({ dossierId: id })));
-            }
         }
 
-        await affectation.save();
+        const result = {
+            groupsAssigned: [],
+            individualDossiersAssigned: []
+        };
 
-        res.status(201).json({ success: true, message: "Collaborateur assigné avec succès", affectation });
+        // 1. Handle Group Assignments (First mission)
+        if (hasGroupAssignments) {
+            // Find the groups
+            const groups = await GroupeDossier.find({
+                _id: { $in: groupeDossierIds }
+            });
+            
+            if (!groups.length) {
+                return res.status(404).json({ 
+                    success: false, 
+                    message: "Aucun groupe de dossier trouvé" 
+                });
+            }
+
+            // Add the groups to the assignedGroups array (if not already there)
+            for (const group of groups) {
+                // Check if this group is already assigned
+                const alreadyAssigned = affectation.assignedGroups.some(
+                    g => g.groupId && g.groupId.toString() === group._id.toString()
+                );
+                
+                if (!alreadyAssigned) {
+                    affectation.assignedGroups.push({
+                        groupId: group._id
+                    });
+                    
+                    result.groupsAssigned.push({
+                        groupId: group._id,
+                        groupName: group.name
+                    });
+                }
+            }
+
+            // If assignAllDossiers is true, we also need to include all dossiers in these groups
+            if (assignAllDossiers) {
+                for (const group of groups) {
+                    // Find all dossiers in this group
+                    const dossiers = await DossierClient.find({ 
+                        groupeDossier: group._id 
+                    });
+                    
+                    // Add each dossier to the assignedDossiers array (if not already there)
+                    for (const dossier of dossiers) {
+                        // Check if this dossier is already assigned
+                        const alreadyAssigned = affectation.assignedDossiers.some(
+                            d => d.dossierId && d.dossierId.toString() === dossier._id.toString()
+                        );
+                        
+                        if (!alreadyAssigned) {
+                            affectation.assignedDossiers.push({
+                                dossierId: dossier._id,
+                                groupeDossier: group._id
+                            });
+                            
+                            result.individualDossiersAssigned.push({
+                                dossierId: dossier._id,
+                                dossierName: dossier.name,
+                                groupId: group._id,
+                                groupName: group.name
+                            });
+                        }
+                    }
+                }
+            }
+        }
+        
+        // 2. Handle Individual Dossier Assignments (Second mission)
+        if (hasDossierAssignments) {
+            // Find the dossiers
+            const dossiers = await DossierClient.find({
+                _id: { $in: selectedDossierIds }
+            }).populate('groupeDossier');
+            
+            if (!dossiers.length) {
+                // Only return error if we don't have group assignments already
+                if (!hasGroupAssignments || result.groupsAssigned.length === 0) {
+                    return res.status(404).json({ 
+                        success: false, 
+                        message: "Aucun dossier trouvé" 
+                    });
+                }
+            }
+            
+            // Add each dossier to the assignedDossiers array (if not already there)
+            for (const dossier of dossiers) {
+                // Check if this dossier is already assigned
+                const alreadyAssigned = affectation.assignedDossiers.some(
+                    d => d.dossierId && d.dossierId.toString() === dossier._id.toString()
+                );
+                
+                if (!alreadyAssigned) {
+                    affectation.assignedDossiers.push({
+                        dossierId: dossier._id,
+                        groupeDossier: dossier.groupeDossier
+                    });
+                    
+                    result.individualDossiersAssigned.push({
+                        dossierId: dossier._id,
+                        dossierName: dossier.name,
+                        groupId: dossier.groupeDossier ? dossier.groupeDossier._id : null,
+                        groupName: dossier.groupeDossier ? dossier.groupeDossier.name : 'N/A'
+                    });
+                }
+            }
+        }
+        
+        // Save the affectation
+        await affectation.save();
+        
+        // Check if we actually assigned anything
+        if (result.groupsAssigned.length === 0 && result.individualDossiersAssigned.length === 0) {
+            return res.status(200).json({ 
+                success: true, 
+                message: "Aucune nouvelle affectation n'a été réalisée", 
+                result 
+            });
+        }
+        
+        // Return the success response
+        return res.status(201).json({ 
+            success: true, 
+            message: `Collaborateur assigné avec succès à ${result.groupsAssigned.length} groupe(s) et ${result.individualDossiersAssigned.length} dossier(s) individuels`, 
+            result
+        });
     } catch (error) {
         console.error("Erreur lors de l'assignation :", error);
+        res.status(500).json({ success: false, message: "Erreur serveur : " + error.message });
+    }
+};
+
+/**
+ * Get all assignments for a specific collaborateur
+ */
+export const getCollaborateurAssignments = async (req, res) => {
+    try {
+        const { collaborateurId } = req.params;
+
+        // Validate input
+        if (!collaborateurId) {
+            return res.status(400).json({
+                success: false,
+                message: "L'identifiant du collaborateur est requis"
+            });
+        }
+
+        // Find the collaborateur to verify it exists
+        const collaborateur = await User.findById(collaborateurId);
+        if (!collaborateur) {
+            return res.status(404).json({
+                success: false,
+                message: "Collaborateur introuvable"
+            });
+        }
+
+        // Find all assignments for this collaborateur
+        const affectation = await Affectation.findOne({ 
+            collaborateur: collaborateurId 
+        })
+        .populate("assignedGroups.groupId")
+        .populate("assignedDossiers.dossierId")
+        .populate("assignedDossiers.groupeDossier");
+
+        return res.status(200).json({
+            success: true,
+            affectation
+        });
+    } catch (error) {
+        console.error("Erreur lors de la récupération des affectations :", error);
+        res.status(500).json({ success: false, message: "Erreur serveur : " + error.message });
+    }
+};
+
+/**
+ * Remove an assignment for a collaborateur (either a group or a dossier)
+ */
+export const removeAssignment = async (req, res) => {
+    try {
+        const { collaborateurId, itemType, itemId } = req.body;
+
+        // Validate input
+        if (!collaborateurId || !itemType || !itemId) {
+            return res.status(400).json({
+                success: false,
+                message: "Les paramètres collaborateurId, itemType et itemId sont requis"
+            });
+        }
+
+        // Find the affectation
+        const affectation = await Affectation.findOne({ collaborateur: collaborateurId });
+        
+        if (!affectation) {
+            return res.status(404).json({
+                success: false,
+                message: "Aucune affectation trouvée pour ce collaborateur"
+            });
+        }
+
+        // Remove the item based on its type
+        if (itemType === 'group') {
+            // Remove the group from assignedGroups
+            affectation.assignedGroups = affectation.assignedGroups.filter(
+                g => g.groupId.toString() !== itemId
+            );
+            
+            // Also remove any dossiers that are part of this group
+            affectation.assignedDossiers = affectation.assignedDossiers.filter(
+                d => !d.groupeDossier || d.groupeDossier.toString() !== itemId
+            );
+        } else if (itemType === 'dossier') {
+            // Remove the dossier from assignedDossiers
+            affectation.assignedDossiers = affectation.assignedDossiers.filter(
+                d => d.dossierId.toString() !== itemId
+            );
+        } else {
+            return res.status(400).json({
+                success: false,
+                message: "Type d'élément invalide. Utilisez 'group' ou 'dossier'."
+            });
+        }
+
+        // Save the updated affectation
+        await affectation.save();
+
+        // Return success
+        return res.status(200).json({
+            success: true,
+            message: `${itemType === 'group' ? 'Groupe' : 'Dossier'} retiré avec succès`
+        });
+    } catch (error) {
+        console.error("Erreur lors de la suppression de l'affectation :", error);
         res.status(500).json({ success: false, message: "Erreur serveur : " + error.message });
     }
 };
@@ -85,9 +314,12 @@ export const getCollaborateursByGroupeDossier = async (req, res) => {
         }
 
         // Find all affectations for this group
-        const affectations = await Affectation.find({ groupeDossier: group._id })
-            .populate("collaborateur")
-            .populate("assignedDossiers.dossierId");
+        const affectations = await Affectation.find({ 
+            $or: [
+                { "assignedGroups.groupId": group._id },
+                { "assignedDossiers.groupeDossier": group._id }
+            ]
+        }).populate("collaborateur");
 
         res.status(200).json({ success: true, collaborateurs: affectations });
     } catch (error) {
@@ -104,21 +336,29 @@ export const getCollaborateursByDossier = async (req, res) => {
         const { groupeDossierName, dossierName } = req.params;
 
         // Find the GroupeDossier by name
-        const group = await GroupeDossier.findOne({ name: groupeDossierName }).populate("dossiers");
+        const group = await GroupeDossier.findOne({ name: groupeDossierName });
         if (!group) {
             return res.status(404).json({ success: false, message: "Groupe de dossier introuvable" });
         }
 
         // Find the DossierClient by name within the group
-        const dossier = await DossierClient.findOne({ name: dossierName, groupeDossier: group._id });
+        const dossier = await DossierClient.findOne({ 
+            name: dossierName, 
+            groupeDossier: group._id 
+        });
+        
         if (!dossier) {
             return res.status(404).json({ success: false, message: "Dossier introuvable dans ce groupe" });
         }
 
         // Find all affectations for this dossier
         const affectations = await Affectation.find({ 
-            groupeDossier: group._id,
-            "assignedDossiers.dossierId": dossier._id 
+            $or: [
+                // Direct dossier assignment
+                { "assignedDossiers.dossierId": dossier._id },
+                // Group-level assignment
+                { "assignedGroups.groupId": group._id }
+            ]
         }).populate("collaborateur");
 
         res.status(200).json({ success: true, collaborateurs: affectations });
