@@ -6,18 +6,18 @@ import Header from './Header';
 import NavBar from './Navbar';
 import { useDropzone } from "react-dropzone";
 
-const BASE_URL = "http://localhost:3001/file";
+const BASE_URL = "http://localhost:4000/file";
 
 // Hook d'upload générique
 const useUpload = ({ clientId, dossierClientId, folderType }) => {
   const [file, setFile] = useState(null);
   const [files, setFiles] = useState([]);
   const [uploadPercentage, setUploadPercentage] = useState(0);
+  const [uploadedFile, setUploadedFile] = useState(null);
 
   useEffect(() => {
     getAllFiles();
-    // eslint-disable-next-line
-  }, []);
+  }, [dossierClientId, folderType]);
 
   const onDrop = useCallback((acceptedFiles) => {
     if (acceptedFiles.length > 0) {
@@ -41,27 +41,39 @@ const useUpload = ({ clientId, dossierClientId, folderType }) => {
     formData.append("dossierClientId", dossierClientId);
     formData.append("folderType", folderType);
 
-    const { status, data } = await axios.post(BASE_URL + "/upload", formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-      onUploadProgress: (progressEvent) => {
-        const percentCompleted = Math.round(
-          (progressEvent.loaded * 100) / progressEvent.total
-        );
-        setUploadPercentage(percentCompleted);
-      },
-    });
+    try {
+      const { status, data } = await axios.post(BASE_URL + "/upload", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+        onUploadProgress: (progressEvent) => {
+          const percentCompleted = Math.round(
+            (progressEvent.loaded * 100) / progressEvent.total
+          );
+          setUploadPercentage(percentCompleted);
+        },
+      });
 
-    if (status === 201) {
-      await getAllFiles();
-      setFile(null);
+      if (status === 201) {
+        setUploadedFile(data.file);
+        await getAllFiles();
+        setFile(null);
+        setUploadPercentage(0);
+      }
+    } catch (error) {
+      console.error("Upload error:", error);
     }
   };
 
   const getAllFiles = async () => {
-    const { data } = await axios.get(BASE_URL + "/files");
-    setFiles(data.filter(f => f.dossierClientId === dossierClientId && f.folderType === folderType));
+    const { data } = await axios.get("http://localhost:4000/file/files");
+    console.log('Fetched files:', data);
+    console.log('Current dossierClientId:', dossierClientId);
+    console.log('Current folderType:', folderType);
+    setFiles(data.filter(f => 
+      (typeof f.dossierClientId === 'object' ? f.dossierClientId._id : f.dossierClientId) === dossierClientId &&
+      f.folderType === folderType
+    ));
   };
 
   return {
@@ -71,13 +83,13 @@ const useUpload = ({ clientId, dossierClientId, folderType }) => {
     file,
     uploadPercentage,
     allFiles: files,
+    uploadedFile,
     onUpload: uploadFile,
   };
 };
 
 const RecursiveFolder = ({ folder, level = 0, dossierId, clientId }) => {
   const [isExpanded, setIsExpanded] = useState(false);
-  // Utilise le hook d'upload pour ce sous-dossier
   const upload = useUpload({
     clientId,
     dossierClientId: dossierId,
@@ -102,7 +114,6 @@ const RecursiveFolder = ({ folder, level = 0, dossierId, clientId }) => {
         )}
         <FaFolder className="text-yellow-500" />
         <span>{folder.name}</span>
-        {/* Zone de drop et bouton d'upload */}
         <div {...upload.getRootProps()} className="ml-2 border border-dashed border-blue-400 rounded px-2 py-1 cursor-pointer text-xs bg-blue-50 hover:bg-blue-100">
           <input {...upload.getInputProps()} />
           {upload.isDragActive ? "Déposez le PDF ici..." : "+ Ajouter un PDF (drag & drop ou clic)"}
@@ -114,21 +125,40 @@ const RecursiveFolder = ({ folder, level = 0, dossierId, clientId }) => {
           <span className="ml-2 text-xs text-blue-600">{upload.uploadPercentage}%</span>
         )}
       </div>
+      {/* Preview of uploaded file */}
+      {upload.uploadedFile && (
+        <div className="ml-8 mt-1">
+          <div className="flex items-center gap-2 bg-green-50 p-2 rounded">
+            <a
+              href={`http://localhost:4000/${upload.uploadedFile.filePath.replace('back/', '')}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-green-700 hover:underline text-sm"
+            >
+              {upload.uploadedFile.fileName}
+            </a>
+            <span className="text-xs text-green-600">✓ Uploadé</span>
+          </div>
+        </div>
+      )}
       {/* Liste des fichiers PDF */}
       {upload.allFiles.length > 0 && (
-        <div className="ml-8 mt-1 space-y-1">
-          {upload.allFiles.map((file) => (
-            <div key={file._id} className="flex items-center gap-2">
-              <a
-                href={`http://localhost:4000/${file.filePath.replace('back/', '')}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-blue-700 hover:underline text-sm"
-              >
-                {file.fileName}
-              </a>
-            </div>
-          ))}
+        <div className="ml-8 mt-1 p-2 bg-gray-50 rounded border border-blue-100">
+          <div className="font-semibold text-xs text-blue-800 mb-1">Fichiers de ce dossier :</div>
+          <div className="space-y-1">
+            {upload.allFiles.map((file) => (
+              <div key={file._id} className="flex items-center gap-2">
+                <a
+                  href={`http://localhost:4000/${file.filePath.replace('back/', '')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-700 hover:underline text-sm"
+                >
+                  {file.fileName}
+                </a>
+              </div>
+            ))}
+          </div>
         </div>
       )}
       {isExpanded &&
