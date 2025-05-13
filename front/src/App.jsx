@@ -34,6 +34,11 @@ import CreateAdmin from './pages/ownerDashboard/CreateAdmin';
 import Historique from './pages/ownerDashboard/Historique';
 import ModifierDossier from './pages/ownerDashboard/ModifierDossier';
 import GererModele from './pages/ownerDashboard/GererModele';
+import Dashboard from './pages/collaborateurDashboard/Dashboard';
+import Dossier from './pages/collaborateurDashboard/Dossier';
+import ActualitesList from './pages/collaborateurDashboard/ActualitesListe';
+import Suivie from './pages/collaborateurDashboard/Suivie';
+import FolderView1 from './pages/collaborateurDashboard/FolderView';
 
 const App = () => {
   return (
@@ -44,7 +49,7 @@ const App = () => {
         <Route path="/seconnecter" element={<SeConnecter />} />
         <Route path="/project" element={<Project />} />
         <Route path="/platformInformations" element={<PlatformInformations />} />
-       
+        <Route path="/collaborateur/folder/:dossierId" element={<FolderView1 />} />
         {/* Protected Routes */}
         <Route
           path="/owner"
@@ -296,6 +301,38 @@ const App = () => {
             </ProtectedRoute>
           }
         />
+              <Route
+          path="/collaborateur"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+          />
+              <Route
+          path="/dossier"
+          element={
+            <ProtectedRoute>
+              <Dossier />
+            </ProtectedRoute>
+          }
+          />
+                        <Route
+          path="/actualiteList"
+          element={
+            <ProtectedRoute>
+              <ActualitesList />
+            </ProtectedRoute>
+          }
+          />
+                        <Route
+          path="/suivie"
+          element={
+            <ProtectedRoute>
+              <Suivie/>
+            </ProtectedRoute>
+          }
+          />
       </Routes>
     </div>
   );

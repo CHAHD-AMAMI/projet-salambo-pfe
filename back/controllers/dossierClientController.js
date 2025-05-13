@@ -5,6 +5,9 @@ import mongoose from "mongoose";
 import GroupeDossier from "../models/groupeDossierModel.js";
 import { getClientByName } from './userController.js';
 import User from "../models/userModel.js";
+import File from '../models/file.js';
+import upload from '../middleware/uploadConfig.js';
+import path from 'path';
 
 // Helper function to create folder copies with new IDs
 function createFolderCopy(folder) {
@@ -370,5 +373,58 @@ export const getDossiersByGroupeDossier = async (req, res) => {
   } catch (error) {
     console.error("Erreur lors de la récupération des dossiers par groupe:", error.message);
     res.status(500).json({ success: false, message: "Erreur serveur: " + error.message });
+  }
+};
+
+// Upload a PDF to a specific folder in a dossier
+export const uploadPdfToFolder = [
+  upload.single('file'),
+  async (req, res) => {
+    try {
+      const { dossierId, folderId } = req.params;
+      const { folderType, clientId } = req.body; // folderType/name should be sent from frontend
+      const file = req.file;
+
+      if (!file) {
+        return res.status(400).json({ success: false, message: 'Aucun fichier envoyé.' });
+      }
+
+      // Find the dossier to get the clientId if not provided
+      let dossier = await DossierClient.findById(dossierId);
+      if (!dossier) {
+        return res.status(404).json({ success: false, message: 'Dossier non trouvé.' });
+      }
+
+      // If clientId not provided, get from dossier
+      const resolvedClientId = clientId || dossier.user;
+
+      // Save file info in DB
+      const newFile = new File({
+        clientId: resolvedClientId,
+        dossierClientId: dossierId,
+        folderType: folderType || 'Comptabilité', // fallback if not sent
+        fileName: file.originalname,
+        filePath: file.path
+      });
+      await newFile.save();
+
+      res.json({ success: true, message: 'Fichier PDF uploadé et enregistré.', file: newFile });
+    } catch (err) {
+      res.status(500).json({ success: false, message: 'Erreur serveur.', error: err.message });
+    }
+  }
+];
+
+// Get files for a given folder in a dossier
+export const getFilesForFolder = async (req, res) => {
+  try {
+    const { dossierId, folderId } = req.params;
+    const folderType = req.query.folderType;
+    const query = { dossierClientId: dossierId };
+    if (folderType) query.folderType = folderType;
+    const files = await File.find(query);
+    res.json({ success: true, files });
+  } catch (err) {
+    res.status(500).json({ success: false, message: 'Erreur serveur', error: err.message });
   }
 };

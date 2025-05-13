@@ -44,6 +44,12 @@ export const LoginForm = () => {
         console.log("User role not recognized:", data.role);
         setError("Role not recognized");
       }
+      if (data.role === "collaborateur") {
+        navigate("/collaborateur");
+      } else {
+        console.log("User role not recognized:", data.role);
+        setError("Role not recognized");
+      }
     } catch (err) {
       const errorMessage = err.response?.data?.message || err.message || "An error occurred";
       console.error("Login failed:", errorMessage);

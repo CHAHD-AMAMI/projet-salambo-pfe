@@ -8,6 +8,8 @@ import {
   restoreDossierClient,
   createDossierClientFromTemplate,
   getDossiersByGroupeDossier,
+  uploadPdfToFolder,
+  getFilesForFolder,
 } from "../controllers/dossierClientController.js";
 
 const router = express.Router();
@@ -35,5 +37,11 @@ router.post("/restore/:id", restoreDossierClient);
 
 // Route to get all dossier clients for a specific groupe dossier
 router.get("/byGroupe/:groupeId", getDossiersByGroupeDossier);
+
+// Route to upload a PDF to a specific folder in a dossier
+router.post("/:dossierId/folders/:folderId/upload", uploadPdfToFolder);
+
+// Route to get all files for a given folder in a dossier
+router.get("/:dossierId/folders/:folderId/files", getFilesForFolder);
 
 export default router;

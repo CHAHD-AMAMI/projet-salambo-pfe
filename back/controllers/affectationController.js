@@ -228,9 +228,34 @@ export const getCollaborateurAssignments = async (req, res) => {
         .populate("assignedDossiers.dossierId")
         .populate("assignedDossiers.groupeDossier");
 
+        // Get direct dossier IDs (handle both populated and non-populated)
+        const directDossierIds = affectation?.assignedDossiers?.map(d => d.dossierId?._id || d.dossierId) || [];
+        // Get group IDs (handle both populated and non-populated)
+        const groupIds = affectation?.assignedGroups?.map(g => g.groupId?._id || g.groupId) || [];
+
+        console.log('[DEBUG] groupIds:', groupIds);
+
+        // Fetch all dossiers in these groups (including those of other users)
+        const groupDossiers = await DossierClient.find({
+            groupeDossier: { $in: groupIds }
+        }).populate("groupeDossier", "name").populate("user", "name email");
+
+        console.log('[DEBUG] groupDossiers:', groupDossiers.map(d => ({id: d._id, name: d.name, user: d.user?.name})));
+
+        // Fetch direct dossiers for full info
+        const directDossiers = await DossierClient.find({
+            _id: { $in: directDossierIds }
+        }).populate("groupeDossier", "name").populate("user", "name email");
+
+        // Merge and deduplicate dossiers
+        const allDossiers = [...directDossiers, ...groupDossiers].filter(
+            (d, i, arr) => arr.findIndex(x => x._id.toString() === d._id.toString()) === i
+        );
+
         return res.status(200).json({
             success: true,
-            affectation
+            affectation,
+            dossiers: allDossiers
         });
     } catch (error) {
         console.error("Erreur lors de la récupération des affectations :", error);

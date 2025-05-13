@@ -1,4 +1,3 @@
-
 import express from "express";
 import dotenv from "dotenv";
 import mongoose from "mongoose";
@@ -84,7 +83,7 @@ app.use('/modules', moduleRoutes);
 app.use('/backup', backupRoutes);
 app.use("/groupeDossiers", groupeDossierRoutes);
 app.use("/affectations", affectationRoutes);
-app.use('/files', fileRoute);
+app.use('/file', fileRoute);
 app.use("/system1", system);
 app.use(contactRoutes);
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
